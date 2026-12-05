@@ -34,7 +34,7 @@ python3 install.py install --apply
 
 `install` downloads the **pinned v0.2.3** archive and its checksum over HTTPS, verifies SHA-256 and validates archive paths/files before installation. It does not chase an unpinned “latest” release. The preview checks compatibility and the destination but changes no profile files or settings.
 
-Applying installs the bundled IIFE/CSS and read-only API, then enables only `multi-chat`. Other plugins, authentication, model defaults, tool permissions, session history and service limits remain unchanged. No service is started/restarted. There is no pip/npm installation into Hermes.
+Applying installs the bundled IIFE/CSS, then enables only `multi-chat`. Other plugins, authentication, model defaults, tool permissions, session history and service limits remain unchanged. No service is started/restarted. There is no pip/npm installation into Hermes.
 
 > **Trust boundary:** archive checksums catch corruption and mismatches; both checksum and artifact come from the same GitHub release. They are not independent publisher signatures. The installer itself is trusted code you choose to run. `install.py.sha256` and `SHA256SUMS` are available with the release for a manual audit.
 
@@ -49,7 +49,7 @@ In the authenticated default Hermes dashboard:
 
 You should see two empty panes. To populate their choices from a server parent folder, expand **Projects directory**, browse or enter its absolute path, and click **Load projects**. Choose a project in each pane’s dropdown, or select **Other folder…** to enter an absolute server path. Click **Start new conversation**, and wait for the pane's **connected** badge and the native TUI's `ready` status. Do not type while “Verifying terminal identity” is shown. Check that normal **Chat** still works.
 
-The inspected Hermes build can hot-mount a newly installed plugin API on its first request. Initial installation does not require a dashboard restart. If it fails, use [troubleshooting](troubleshooting.md)—do not weaken authentication or patch core files.
+The package is frontend-only, so there is no plugin API for Hermes to mount; the rescan and reload above are all it needs. Initial installation does not require a dashboard restart. If it fails, use [troubleshooting](troubleshooting.md)—do not weaken authentication or patch core files.
 
 ## Custom paths and an offline bundle
 
@@ -99,7 +99,7 @@ python3 install.py enable
 python3 install.py enable --apply
 ```
 
-Disable updates only this plugin's consent. On browser reload its navigation disappears; the backend consent gate also rejects the plugin API at request time. The files and conversation history remain. Imported Python code is not dynamically unloaded, but its route is gated.
+Disable updates only this plugin's consent. On browser reload its navigation disappears. The files and conversation history remain. Disabling the view is not cancellation; use native `/stop` to interrupt a turn.
 
 ### Uninstall without deleting conversations
 
