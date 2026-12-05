@@ -13,7 +13,7 @@ It reads compatibility/consent only; it does not install, restart or reveal cred
 ## Multi Chat is missing from navigation
 
 1. Confirm this is the **default-profile Web Dashboard**, not Desktop.
-2. Run `doctor` and confirm the exact supported build and an installed/enabled plugin.
+2. Run `doctor` and confirm an installed/enabled plugin and a Hermes build that serves `GET /api/pty/status`.
 3. Open **Plugins → Rescan dashboard extensions**, then reload the page.
 4. If disabled, preview `python3 install.py enable`, then repeat with `--apply` and rescan.
 
@@ -21,9 +21,9 @@ The manifest must be at `<home>/plugins/multi-chat/dashboard/manifest.json`. Do 
 
 ## “Unsupported” or incompatible runtime
 
-Only the [pinned build](compatibility.md) is supported. The installer does not upgrade/downgrade Hermes, switch profiles, change isolation, or offer an unsafe `--force` override.
+Only a default-profile dashboard on a Hermes build that serves `GET /api/pty/status` is supported ([compatibility](compatibility.md)). The installer does not upgrade/downgrade Hermes, switch profiles, or offer an unsafe `--force` override.
 
-If Hermes was upgraded after installation, the frontend refuses attachment. Use a compatible plugin release when available. If you must remove files while the installer cannot validate the new build, account for active work first and move only the `multi-chat` directory **outside `plugins/`** using your normal file-management process; then rescan/reload. Do not delete history or edit core files to suppress the guard.
+If Hermes lacks that route, the installer refuses and the frontend refuses attachment, both saying so. Upgrade Hermes rather than patching it. If you must remove files while the installer cannot validate the build, account for active work first and move only the `multi-chat` directory **outside `plugins/`** using your normal file-management process; then rescan/reload. Do not delete history or edit core files.
 
 ## Hermes source or Python cannot be found
 
@@ -33,7 +33,7 @@ Run as the profile owner. A symlinked config/plugin path requires deliberate man
 
 ## Checksum or archive validation failed
 
-Download the installer, archive and `.sha256` file from the **same v0.2.2 release**. A local checksum must sit beside its archive and name that exact filename. Do not disable verification or edit a checksum to fit an unexpected download.
+Download the installer, archive and `.sha256` file from the **same release** (currently v0.2.3). A local checksum must sit beside its archive and name that exact filename. Do not disable verification or edit a checksum to fit an unexpected download.
 
 GitHub may be unavailable or blocked; use the [offline installation path](installation.md#custom-paths-and-an-offline-bundle). Checksums validate integrity, not a separate publisher identity.
 

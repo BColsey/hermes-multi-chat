@@ -3,12 +3,11 @@
   "label": "Multi Chat",
   "description": "Independent project conversations using the real Hermes TUI.",
   "icon": "MessageSquare",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "tab": {
     "path": "/multi-chat",
     "position": "after:chat"
   },
   "entry": "dist/index.js",
-  "css": "dist/style.css",
-  "api": "plugin_api.py"
+  "css": "dist/style.css"
 }

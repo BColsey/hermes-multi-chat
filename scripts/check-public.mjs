@@ -35,7 +35,6 @@ const roots = new Set([
   "catalog/__init__.py",
   "catalog/plugin.yaml",
   "catalog/dashboard/manifest.json",
-  "catalog/dashboard/plugin_api.py",
   "catalog/dashboard/dist/index.js",
   "catalog/dashboard/dist/style.css",
   ...["multi-chat", "xterm", "addon-fit", "addon-unicode11"].map(
@@ -86,7 +85,7 @@ for (const file of files) {
     !(
       roots.has(file) ||
       /^(?:src|tests|scripts|docs|\.github|verification)\//.test(file) ||
-      /^dashboard\/(?:manifest\.json|plugin_api\.py)$/.test(file)
+      /^dashboard\/manifest\.json$/.test(file)
     )
   ) {
     errors.push(`${file}: unexpected publication path`);

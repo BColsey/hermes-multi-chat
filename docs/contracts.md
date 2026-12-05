@@ -6,7 +6,7 @@ This is a Web Dashboard plugin, following the [official dashboard extension docu
 
 ## Inspected installed code
 
-Paths below are relative to the [Hermes source tree](https://github.com/NousResearch/hermes-agent/tree/f0d94882e89ab8d4098b5bb2f166adfb9ee0a0ab), inspected at v0.22.6 / `f0d94882e89ab8d4098b5bb2f166adfb9ee0a0ab`:
+Paths below are relative to the [Hermes source tree](https://github.com/NousResearch/hermes-agent), as served by its `main` branch. Nothing in the plugin imports or depends on any of them as a private symbol; the list records what was read to design the integration:
 
 - `web/src/plugins/registry.ts`, `sdk.d.ts`: SDK 1.1.0 exposes host React, `fetchJSON`, `authedFetch`, `buildWsUrl`; it does not export a reusable `ChatPage`/xterm host.
 - `web/src/pages/ChatPage.tsx`, `web/src/lib/api.ts`: real TUI terminal, authenticated ticket/token helper, event feed and resize protocol.
@@ -17,7 +17,7 @@ Paths below are relative to the [Hermes source tree](https://github.com/NousRese
 - `ui-tui/src/app/useSessionLifecycle.ts`, `app/slash/commands/core.ts`, `session.ts`, `ops.ts`: marker updates, native confirmation, session model selection, `/stop`, and hosted `/exit` refusal.
 - `gateway/session_viewer_close.py`: gateway orphan cleanup is distinct from terminal retention and does not cancel busy work merely because its viewer vanishes.
 
-The plugin makes no changes to Hermes core files. The source/version guard is necessary because the read-only adapter uses private registry APIs, not a promised cross-version extension contract.
+The plugin makes no changes to Hermes core files and imports nothing from it. Every capability it uses is a dashboard SDK function or a documented HTTP route, and the one that can be missing — the status route below — is detected at runtime rather than pinned by version or commit.
 
 ## Frontend boundary
 
@@ -35,25 +35,25 @@ The shared folder browser uses SDK `fetchJSON` for `GET /api/fs/list?profile=def
 
 The optional `projectsDirectory` path is kept in schema-2 tab state, not Hermes configuration. Invalid optional preferences are discarded without losing pane identities. Directory requests have epochs: late results cannot replace a newer selection or reset. The path is saved only after successful listing. Changing the source list never changes a pane's selected workspace/target or terminal key.
 
-## Why a read-only backend adapter exists
+## Why a read-only status lookup exists
 
-In this build, the TUI does not consistently publish `session.info` at creation or after native `/new`/`/resume`. An explicit `resume` query also participates in the retained PTY's registry key, and canonicalization can follow compression descendants. Guessing the current ID from timing, terminal prose, shared preferences or a list of recent sessions is unsafe. Blindly reconnecting a lost attachment can spawn a new terminal.
+The TUI does not consistently publish `session.info` at creation or after native `/new`/`/resume`. An explicit `resume` query also participates in the retained PTY's registry key, and canonicalization can follow compression descendants. Guessing the current ID from timing, terminal prose, shared preferences or a list of recent sessions is unsafe. Blindly reconnecting a lost attachment can spawn a new terminal.
 
-`dashboard/plugin_api.py` adds exactly one authenticated, read-only observation endpoint:
+Hermes core answers the question itself with one read-only route, which the bundle calls through the SDK:
 
 ```text
-GET /api/plugins/multi-chat/pane?profile=default&channel=mc-<32 hex>&attachment=<32 hex>
+GET /api/pty/status?channel=mc-<32 hex>&attach=<32 hex>
 ```
 
-It validates both IDs, checks the launch and request scope are the default home, and runs only in the actual dashboard process. It matches that channel's marker to an alive retained PTY owned by the attachment prefix. The response contains retained/not-retained, the current marker's durable session ID, and that PTY's **actual opaque registry attachment key**. It returns no transcript, cookie, ticket, password, prompt or model credential. It never creates/kills a process, attaches a socket, changes a setting or writes input.
+The route matches that channel's marker to an alive retained PTY owned by the attachment prefix. The response is `{"retained": false}`, or retained plus the current marker's durable `session_id` and that PTY's **actual opaque registry attachment key**. It returns no transcript, cookie, ticket, password, prompt or model credential, and it never creates/kills a process, attaches a socket, allocates a marker, changes a setting or writes input. The plugin ships no Python and registers no route of its own.
 
-For reuse, the frontend gives the observed opaque key to the ordinary `/api/pty` endpoint using the normal SDK-authenticated URL. It omits a new `resume`/`profile` suffix on reuse so Hermes does not recanonicalize/change the registry key. This is valid only because the adapter verifies that the running dashboard itself serves the default home. Fresh/explicit resume creation still passes `profile=default`, and fresh chats always pass `cwd`.
+For reuse, the frontend gives the observed opaque key to the ordinary `/api/pty` endpoint using the normal SDK-authenticated URL. It omits a new `resume`/`profile` suffix on reuse so Hermes does not recanonicalize/change the registry key. This is valid only on a default-profile launch, which the frontend checks before connecting and which Hermes's own status route does not need to repeat. Fresh/explicit resume creation still passes `profile=default`, and fresh chats always pass `cwd`.
 
 A single explicit new/resume intent permits **one** creation attempt. Refresh and automatic reconnect must observe a live retained PTY first. There is a conservative trade-off: losing an initial acknowledgement can require an explicit retry via session selection, rather than automatic recreation. This avoids duplicate work.
 
-Retention observation and the subsequent `/api/pty` upgrade are not atomic. Hermes 0.22.6 has no attach-only flag: if a child exits in that narrow interval (especially while the old socket is already lost), the native endpoint can create an idle replacement before the plugin detects the mismatch. No prompt is replayed. An absolute no-respawn guarantee for that race requires an additive core `attach_only` capability; this plugin does not add one. Normal retention loss/refresh refusal is covered by an actual killed-child browser test. New/resume UI warns that native capacity admission may evict an older detached terminal.
+Retention observation and the subsequent `/api/pty` upgrade are not atomic. Hermes has no attach-only flag: if a child exits in that narrow interval (especially while the old socket is already lost), the native endpoint can create an idle replacement before the plugin detects the mismatch. No prompt is replayed. An absolute no-respawn guarantee for that race requires an additive core `attach_only` capability; this plugin does not add one. Normal retention loss/refresh refusal is covered by an actual killed-child browser test. New/resume UI warns that native capacity admission may evict an older detached terminal.
 
-The adapter needs existing FastAPI only. The discovered `in_process` plugin setting is retained. It is intentionally not a second terminal transport, auth provider, background service or execution API. Private registry/marker integration is gated to the exact verified build by the frontend; future Hermes releases require revalidation.
+The lookup sits behind the dashboard's usual session-token gate, like every other `/api/` route. The plugin has no backend, so no `plugins.isolation` mode applies. It is intentionally not a second terminal transport, auth provider, background service or execution API. A Hermes build without the route fails closed with an explicit message; no version or commit is checked anywhere in the bundle.
 
 ## Browser ownership
 
@@ -68,6 +68,6 @@ A crash can leave a stale reservation. Recovery is explicit and warns about take
 - Hosted TUI permissions, approval/clarification UI, slash dispatch, streaming, provider/tool behavior and global-setting capabilities are unchanged. The plugin never grants approval or elevates tool permissions.
 - Auth, manifest consent and ticket single-use semantics remain the dashboard's existing gates.
 - PTY retention is 30 minutes / 16 terminals / 1 MiB per terminal, with earlier detached eviction under capacity pressure. Gateway work can outlive the terminal; see [usage](usage.md#closing-a-view-is-not-stopping-work).
-- This release does not claim general future-version compatibility, plugin-host isolation support, automatic stale-lock stealing, a background-work scheduler, full mobile support or model-backed verification.
+- This release does not claim compatibility with Hermes builds that lack `GET /api/pty/status`, automatic stale-lock stealing, a background-work scheduler, full mobile support or model-backed verification.
 
 Return to [documentation](index.md) or [development checks](development.md).

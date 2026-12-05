@@ -68,9 +68,9 @@ Paste through the terminal's native browser paste handling. **Copy selection** u
 
 **Close view** asks for confirmation and detaches the view. It does not issue `/stop`, `/new`, `/exit`, a process signal, or delete history. **Reattach retained terminal** returns to that retained view. **Choose another conversation** forgets this pane's selection, without claiming the old work has stopped.
 
-The inspected v0.22.6 lifecycle has two layers:
+Hermes's terminal lifecycle has two layers:
 
-1. **PTY retention:** `web_server_chat.PTY_REGISTRY` retains an unattached terminal for 30 minutes, with at most 16 PTYs and 1 MiB of replay buffer per PTY. Admission at capacity can evict the oldest detached terminal earlier. Child exit, server shutdown and expiry also close/reap it. This is a terminal lifetime, not a work-duration guarantee.
+1. **PTY retention:** Hermes retains an unattached terminal for 30 minutes, with at most 16 PTYs and 1 MiB of replay buffer per PTY. Admission at capacity can evict the oldest detached terminal earlier. Child exit, server shutdown and expiry also close/reap it. This is a terminal lifetime, not a work-duration guarantee.
 2. **Gateway-owned execution:** the TUI is a viewer of the canonical gateway. A running/queued turn or delegation can outlive its terminal. The default `sessions.orphan_end_grace_s` is **300 seconds**; after a viewer disappears, orphan closure waits for that grace and for the queue to become idle. It does not turn 30 minutes into a hard work timeout. Startup recovery also considers a six-hour idle threshold. Configuration, queued work, owner shutdown/recovery and tool behavior can change the result.
 
 Hosted dashboard mode **disables `/exit` and `/quit`**. To interrupt work deliberately, type `/stop` in its TUI and inspect the result. Do not use dashboard/gateway restart, plugin removal, or terminal-cap pressure as a cancellation mechanism. There is no promise of indefinite detached execution; use Hermes's proper scheduled/background facilities for work whose lifecycle needs to outlive a view.
@@ -85,6 +85,6 @@ The browser can coordinate its own origin, not a separate browser/device or a no
 
 ## Resource implications
 
-Each started pane means a real Node TUI process and session context, plus configured tool containers and model/quota usage when work is submitted. Empty slots do not spawn agents. The 16-slot UI limit does not reserve or increase the existing shared 16-PTY backend capacity; normal Chat and other views may use some of it. No production CPU/RAM/session limit is increased. The plugin uses the DOM xterm renderer, 3,000 lines of local scrollback per terminal, two authenticated sockets per connected pane, one read-only registry observation per second per pane, and additional observations before human input. Only the focused input path normally incurs those extra checks. Full model/tool memory and throughput were not benchmarked.
+Each started pane means a real Node TUI process and session context, plus configured tool containers and model/quota usage when work is submitted. Empty slots do not spawn agents. The 16-slot UI limit does not reserve or increase the existing shared 16-PTY backend capacity; normal Chat and other views may use some of it. No production CPU/RAM/session limit is increased. The plugin uses the DOM xterm renderer, 3,000 lines of local scrollback per terminal, two authenticated sockets per connected pane, one authenticated read-only `GET /api/pty/status` request per second per pane, and additional checks before human input. Only the focused input path normally incurs those extra checks. Full model/tool memory and throughput were not benchmarked.
 
 Return to the [documentation index](index.md); see [contracts](contracts.md) and [development verification](development.md).

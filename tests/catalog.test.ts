@@ -29,7 +29,6 @@ function fixture() {
   );
   const files = {
     "manifest.json": JSON.stringify({ name: "multi-chat", version: "0.2.0" }),
-    "plugin_api.py": "# Read-only API fixture\n",
     "dist/index.js": "/* Local runtime fixture */\n",
     "dist/style.css": ".mc-root {}\n",
     "dist/licenses/multi-chat.txt": "Project MIT notice\n",
@@ -52,7 +51,7 @@ function run(root: string, check = false) {
   });
 }
 
-test("catalog build copies only the exact runtime and notices, with bounded compatibility", () => {
+test("catalog build copies only the exact runtime and notices, with an open-ended compatibility floor", () => {
   const f = fixture();
   try {
     expect(run(f.root).status).toBe(0);
@@ -66,7 +65,8 @@ test("catalog build copies only the exact runtime and notices, with bounded comp
     );
     expect(manifest).toContain("name: multi-chat");
     expect(manifest).toContain('version: "0.2.0"');
-    expect(manifest).toContain('requires_hermes: ">=0.22.6,<0.22.7"');
+    expect(manifest).toContain('requires_hermes: ">=0.22.6"');
+    expect(manifest).not.toContain("<0.22");
     expect(manifest).toContain("provides_tools: []");
     expect(manifest).toContain("requires_env: []");
     expect(readdirSync(resolve(f.root, "catalog")).sort()).toEqual([

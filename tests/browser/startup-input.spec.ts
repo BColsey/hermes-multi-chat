@@ -7,7 +7,7 @@ test("early input cannot lose its slash prefix and become a partial prompt", asy
   let publishIdentity = false;
   let sessionId = "";
   // The real PTY boots normally; simulate only a delayed identity publication.
-  await page.route("**/api/plugins/multi-chat/pane?**", async (route) => {
+  await page.route("**/api/pty/status?**", async (route) => {
     const response = await route.fetch();
     const state = await response.json();
     if (state.retained && state.session_id) sessionId = state.session_id;

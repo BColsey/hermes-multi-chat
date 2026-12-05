@@ -81,5 +81,5 @@ print('One disposable TUI stopped')`;
   await expect(pane(page, 1)).toHaveAttribute("data-connection", "conflict");
   await expect(pane(page, 1)).toHaveAttribute("data-session", id!);
   expect(channels).toHaveLength(count);
-  await expect(pane(page, 1)).toContainText("No replacement was spawned");
+  await expect(pane(page, 1)).toContainText(/no replacement was spawned/i);
 });

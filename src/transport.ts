@@ -23,7 +23,8 @@ export interface SocketLike {
   close(): void;
 }
 interface Dependencies {
-  ptyParams?(): Promise<Record<string, string>>;
+  /** Admits every /api/pty dial; a socket never opens without it. */
+  ptyParams(): Promise<Record<string, string>>;
   inventoryChanged?(): void;
   buildWsUrl(path: string, params: Record<string, string>): Promise<string>;
   socket(url: string): SocketLike;
@@ -162,12 +163,25 @@ export class PtyConnection {
         this.block("Could not authenticate the event feed. Reattach to retry.");
     }
   }
-  private async connectPty(): Promise<void> {
+  /** The /api/pty parameters our policy admits, or undefined when it refused. */
+  private async admitParams(): Promise<Record<string, string> | undefined> {
     try {
-      const params = this.d.ptyParams
-        ? await this.d.ptyParams()
-        : connectionParams(this.target);
-      if (this.stopped) return;
+      return await this.d.ptyParams();
+    } catch (error) {
+      // The policy's message names the cause; nothing was attached or spawned.
+      if (!this.stopped)
+        this.block(
+          error instanceof Error
+            ? error.message
+            : "No verified retained terminal. No replacement was spawned.",
+        );
+      return undefined;
+    }
+  }
+  private async connectPty(): Promise<void> {
+    const params = await this.admitParams();
+    if (!params || this.stopped) return;
+    try {
       const url = await this.url("/api/pty", params);
       if (this.stopped) return;
       const ws = this.d.socket(url);

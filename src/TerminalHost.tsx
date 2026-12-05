@@ -3,7 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { React, sdk } from "./sdk";
 import { Ownership } from "./ownership";
-import { PaneAPI, type Inspection } from "./pane-api";
+import { PaneAPI, statusFailure, type Inspection } from "./pane-api";
 import { randomId, paneHotkey, type Pane } from "./state";
 import {
   PtyConnection,
@@ -26,16 +26,12 @@ window.addEventListener("pageshow", (event) => {
 });
 let runtimeCheck: Promise<void> | undefined;
 function checkRuntime(): Promise<void> {
-  return (runtimeCheck ??= sdk
-    .fetchJSON<{ version: string; commit: string }>("/api/health")
-    .then((health) => {
-      if (
-        window.__HERMES_DASHBOARD_PROFILE__ !== "default" ||
-        health.version !== "0.22.6" ||
-        health.commit !== "f0d94882e89ab8d4098b5bb2f166adfb9ee0a0ab"
-      )
-        throw new Error("Unsupported dashboard build or launch profile.");
-    }));
+  return (runtimeCheck ??= Promise.resolve().then(() => {
+    // Launch scope only. Hermes capabilities are detected per pane: the
+    // read-only PTY status route fails closed where it does not exist.
+    if (window.__HERMES_DASHBOARD_PROFILE__ !== "default")
+      throw new Error("Unsupported dashboard launch profile.");
+  }));
 }
 
 export interface TerminalControls {
@@ -158,9 +154,11 @@ export function TerminalHost(props: Props) {
         const timeout = setTimeout(() => controller.abort(), 5000);
         try {
           return await sdk.fetchJSON<Inspection>(
-            `/api/plugins/multi-chat/pane?profile=default&channel=${encodeURIComponent(target.channel)}&attachment=${target.attach}`,
+            `/api/pty/status?channel=${encodeURIComponent(target.channel)}&attach=${encodeURIComponent(target.attach)}`,
             { signal: controller.signal },
           );
+        } catch (error) {
+          throw new Error(statusFailure(error));
         } finally {
           clearTimeout(timeout);
         }
@@ -234,7 +232,18 @@ export function TerminalHost(props: Props) {
       if (cancelled || connection?.isStopped) return Promise.resolve();
       if (syncFlight) return syncFlight;
       syncFlight = (async () => {
-        const state = await api.read();
+        let state: Inspection;
+        try {
+          state = await api.read();
+        } catch (error) {
+          // api.read() already normalised this to a user-facing cause.
+          setVerified(false);
+          if (!cancelled)
+            connection?.block(
+              error instanceof Error ? error.message : statusFailure(undefined),
+            );
+          return;
+        }
         if (cancelled || connection?.isStopped) return;
         if (!state.retained) {
           setVerified(false);
@@ -253,7 +262,7 @@ export function TerminalHost(props: Props) {
           setVerified(false);
           if (!cancelled)
             connection?.block(
-              "Read-only terminal identity verification failed. No input will be sent. Check plugin compatibility and sign-in, then reattach.",
+              "Read-only terminal identity verification failed. No input will be sent. Check sign-in, then reattach.",
             );
         })
         .finally(() => {
@@ -376,7 +385,7 @@ export function TerminalHost(props: Props) {
         if (!cancelled)
           callbacks.current.onState(
             "error",
-            "Multi Chat requires the verified default-profile Hermes 0.22.6 build, its in-process read-only plugin API, IndexedDB and local storage. No terminal input is enabled.",
+            "Multi Chat requires the default-profile dashboard launch, a Hermes build with the read-only GET /api/pty/status route, IndexedDB and local storage. No terminal input is enabled.",
           );
       }
     };

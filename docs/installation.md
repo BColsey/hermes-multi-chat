@@ -8,7 +8,7 @@ Install the prebuilt preview without compiling JavaScript, copying credentials o
 
 - Run on the **Hermes server**, as the OS user who owns its default profile. Do not use `sudo` to install into someone else's home.
 - Have Python **3.11+**, network access to GitHub and a working Hermes Web Dashboard.
-- Use Hermes **0.22.6**, commit **`f0d94882e89ab8d4098b5bb2f166adfb9ee0a0ab`**, default profile, with existing `plugins.isolation: in_process`. The installer checks these requirements and will not change isolation or upgrade Hermes for you.
+- Use a **default profile** Hermes whose dashboard backend serves the read-only `GET /api/pty/status` route. The installer probes for that capability (not a version number) and will not upgrade Hermes for you.
 - Read the [limitations](compatibility.md), particularly retention and the non-atomic attachment edge case.
 
 The usual target is `~/.hermes/plugins/multi-chat/dashboard/`. An explicit `HERMES_HOME` can select a custom **default** home; named profiles are refused. Native Windows is unsupported because the real dashboard TUI needs a POSIX PTY; use the Hermes server on Linux, macOS or WSL.
@@ -87,7 +87,7 @@ python3 install.py update --apply --acknowledge-active-work
 
 The update stages validated files, archives the previous plugin outside discovery and preserves its previous enabled/disabled membership. If installation/configuration fails, it attempts to restore the prior plugin and consent. Failed replacement files remain archived for inspection; unrelated settings are not restored from an old full-config snapshot.
 
-Rescan extensions and reload the browser afterward. **Python routes already loaded in a dashboard process do not hot-reload merely because the file changes.** If `plugin_api.py` changed, arrange an idle maintenance window and restart only the dashboard using your own deployment's normal service controls. The installer never restarts it for you. A new IIFE/CSS alone needs a page refresh.
+Rescan extensions and reload the browser afterward. The plugin contains no Python, so no dashboard restart is ever needed; a new IIFE/CSS needs only a page refresh.
 
 ### Disable or re-enable
 

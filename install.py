@@ -50,14 +50,11 @@ import tempfile
 import urllib.error
 import urllib.request
 
-VERSION = "0.2.2"
-HERMES_VERSION = "0.22.6"
-HERMES_COMMIT = "f0d94882e89ab8d4098b5bb2f166adfb9ee0a0ab"
+VERSION = "0.2.3"
 REPOSITORY = "BColsey/hermes-multi-chat"
 MAX_BYTES = 8 * 1024 * 1024
 REQUIRED = {
     "dashboard/manifest.json",
-    "dashboard/plugin_api.py",
     "dashboard/dist/index.js",
     "dashboard/dist/style.css",
 }
@@ -91,17 +88,15 @@ def change_consent(config, enabled, disabled):
 
 
 def require_compatible(info):
-    if info.get("version") != HERMES_VERSION or info.get("commit") != HERMES_COMMIT:
+    # Capability, not a version: the bundle observes retention through Hermes's
+    # read-only status route and refuses to attach where it is missing.
+    if info.get("pty_status") is not True:
         raise InstallError(
-            f"This preview supports only Hermes {HERMES_VERSION} ({HERMES_COMMIT[:12]}). Nothing was changed."
+            "This Hermes build has no read-only GET /api/pty/status route, which Multi Chat needs to avoid respawning terminals. Upgrade Hermes; nothing was changed."
         )
     if info.get("default_profile") is not True:
         raise InstallError(
             "Only the default Hermes profile is supported. Nothing was changed."
-        )
-    if info.get("isolation") != "in_process":
-        raise InstallError(
-            "Multi Chat requires the existing in_process plugin mode. The installer will not change isolation settings."
         )
 
 
@@ -111,22 +106,24 @@ def hermes_operation(source, home, operation, flags):
     os.environ.pop("HERMES_PROFILE", None)
     sys.path.insert(0, str(source))
     from hermes_constants import get_default_hermes_root, get_hermes_home
-    from hermes_cli.version_info import get_code_identity
-    from hermes_cli.config import atomic_config_write, load_config, read_raw_config
+    from hermes_cli.config import atomic_config_write, read_raw_config
 
-    identity = get_code_identity()
-    config = load_config()
     raw = read_raw_config()
     plugins = raw.get("plugins", {})
     if not isinstance(plugins, dict):
         raise InstallError("Invalid plugin consent settings.")
+    # The route table is the contract; importing the router builds no app.
+    from hermes_cli.web_routers.chat_ws import router as chat_router
+
     info = {
-        "version": identity.get("version"),
-        "commit": identity.get("sha"),
+        "pty_status": any(
+            getattr(route, "path", None) == "/api/pty/status"
+            and "GET" in getattr(route, "methods", ())
+            for route in chat_router.routes
+        ),
         "default_profile": Path(get_default_hermes_root()).resolve()
         == home
         == Path(get_hermes_home()).resolve(),
-        "isolation": (config.get("plugins") or {}).get("isolation", "in_process"),
         "enabled": "multi-chat" in plugins.get("enabled", []),
         "disabled": "multi-chat" in plugins.get("disabled", []),
     }
@@ -269,7 +266,6 @@ def valid_manifest(path, exact_version=True):
         value.get("version") != VERSION
         or value.get("entry") != "dist/index.js"
         or value.get("css") != "dist/style.css"
-        or value.get("api") != "plugin_api.py"
     ):
         raise InstallError(
             "Bundle and installer versions/contracts do not match. Download both from the same release."
@@ -692,7 +688,7 @@ def main():
             + ("" if result["applied"] else " (preview)")
         )
         print(
-            f"Compatible: Hermes {HERMES_VERSION}, default profile, in_process plugins"
+            "Requires: Hermes with the read-only GET /api/pty/status route, default profile"
         )
         print("Target: " + str(runtime.home / "plugins/multi-chat"))
         if result.get("bundle_verified") or args.action in ("install", "update"):

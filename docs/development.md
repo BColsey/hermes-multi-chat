@@ -115,8 +115,7 @@ The committed [verification summary](../verification/0.2.2.json) is deliberately
 - `src/TerminalHost.tsx` — xterm lifetime, identity observation and input gates.
 - `src/ownership.ts` — atomic IndexedDB reservations and release/recovery.
 - `src/transport.ts` — SDK-authenticated sockets, raw protocol and socket epochs.
-- `src/pane-api.ts`, `src/state.ts` — creation/reuse policy and persisted state.
-- `dashboard/plugin_api.py` — read-only retained-PTY observation.
+- `src/pane-api.ts`, `src/state.ts` — creation/reuse policy over Hermes's `GET /api/pty/status` and persisted state.
 - `install.py` — preview-first install, consent and backup/rollback.
 - `scripts/build.mjs`, `scripts/package.mjs` — scoped assets, notices and deterministic archive.
 

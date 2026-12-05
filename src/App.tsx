@@ -730,7 +730,7 @@ export function MultiChat() {
         <p>
           Close view detaches; it does not stop work. Type <code>/stop</code> to
           interrupt that pane’s current turn (Ctrl+C can clear a draft instead).
-          Hosted dashboard mode disables <code>/exit</code>. v0.22.6 retains
+          Hosted dashboard mode disables <code>/exit</code>. Hermes retains
           detached terminal processes for up to 30 minutes, with 16 total
           terminals and a 1 MiB replay buffer each; capacity pressure, child
           exit or dashboard restart may end them earlier. Gateway-owned turns

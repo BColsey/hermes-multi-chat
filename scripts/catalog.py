@@ -86,7 +86,6 @@ def build(root, check):
         raise ValueError("Package and dashboard versions must match.")
     runtime = [
         "manifest.json",
-        "plugin_api.py",
         "dist/index.js",
         "dist/style.css",
         *[
@@ -107,7 +106,7 @@ description: "Independent real-TUI conversations in the Hermes Web Dashboard."
 author: BColsey
 license: MIT
 kind: standalone
-requires_hermes: ">=0.22.6,<0.22.7"
+requires_hermes: ">=0.22.6"
 provides_tools: []
 provides_hooks: []
 provides_middleware: []

@@ -8,8 +8,8 @@ body:
   - type: input
     id: versions
     attributes:
-      label: Plugin and Hermes version/commit
-      placeholder: 'Multi Chat 0.2.0; Hermes 0.22.6; commit f0d94882e89a'
+      label: Plugin and Hermes version
+      placeholder: 'Multi Chat 0.2.3; Hermes 0.23.6 (hermes --version)'
     validations:
       required: true
   - type: input

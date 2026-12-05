@@ -12,7 +12,7 @@ Multi Chat adds an **adjustable 1–16-pane workspace** to the existing **Hermes
 
 *Disposable demo projects with native TUI help output; no model responses. Account/session identifiers are masked.*
 
-> **Experimental preview.** Supports only Hermes **0.22.6**, commit [`f0d94882e89a`](https://github.com/NousResearch/hermes-agent/commit/f0d94882e89ab8d4098b5bb2f166adfb9ee0a0ab), on a default-profile dashboard with `plugins.isolation: in_process`. Other builds are refused—not silently assumed compatible. Read the [known limits](docs/compatibility.md) before installing.
+> **Experimental preview.** Needs a **default-profile Hermes Web Dashboard** whose backend serves the read-only `GET /api/pty/status` route. Compatibility is feature-detected, not version-pinned: a build without that route fails closed with an explicit message instead of risking a respawn. Read the [known limits](docs/compatibility.md) before installing.
 
 ## Why Multi Chat?
 
@@ -21,15 +21,15 @@ Multi Chat adds an **adjustable 1–16-pane workspace** to the existing **Hermes
 - **A layout that stays out of your way.** Resize, maximize and restore; panes stack on narrow screens. Layout changes do not recreate terminals.
 - **Refresh without retyping.** Preserve selections and reuse retained terminals. Prompts are never automatically replayed.
 - **HTTP-safe isolation.** Per-pane identities and atomic browser reservations work without Web Locks, including cloned tabs.
-- **No core patch.** Uses the Dashboard plugin SDK, locally bundled xterm assets and a small read-only FastAPI adapter. No extra service, second React or runtime CDN.
+- **No core patch.** Uses the Dashboard plugin SDK, locally bundled xterm assets and Hermes's own read-only PTY status route. No Python, no extra service, second React or runtime CDN.
 
 ## Installation disclosures
 
-The backend adapter runs **inside the dashboard process with its authority**, not in a sandbox. It reads undocumented `hermes_cli.web_server` / `web_server_chat` PTY registries and core-owned active-session marker files to verify retention and identity. It does not patch core methods or mutate those registries. This private seam can break on any core change and may require a public API before catalog acceptance; the exact-build/default-profile/in-process restrictions are intentional.
+The package is frontend-only: it ships no Python and imports nothing from Hermes core. Before reattaching a pane it asks Hermes's own authenticated, read-only `GET /api/pty/status` whether the retained terminal is still alive and for its opaque attachment key and durable session ID. The plugin never opens a registry or marker file itself, and adds no route that runs inside the dashboard process.
 
 Starting/resuming a pane explicitly asks Hermes to launch/attach a **real TUI process and agent session**. Native tools, shell execution, provider network calls and approvals remain Hermes's responsibility under your existing settings. Hidden panes continue working. The plugin adds no executor, automatic approval, resource-limit increase, telemetry, runtime CDN or independent external service.
 
-The plugin uses SDK-managed, authenticated same-origin APIs, including existing session/project metadata and, for explicit directory browsing, the host's read-only filesystem listing. Directory browsing follows native file-access restrictions and does not read file contents or create/register projects. It does not read credential stores such as `.env`, `auth.json`, browser passwords or another tool's login. Browser sessionStorage holds layouts/workspaces/selections; IndexedDB/localStorage hold session/attachment ownership identifiers and release proofs—not transcripts, stored prompts or credentials. The adapter reads only core identity markers and returns retention/session/attachment metadata through an authenticated route.
+The plugin uses SDK-managed, authenticated same-origin APIs, including existing session/project metadata and, for explicit directory browsing, the host's read-only filesystem listing. Directory browsing follows native file-access restrictions and does not read file contents or create/register projects. It does not read credential stores such as `.env`, `auth.json`, browser passwords or another tool's login. Browser sessionStorage holds layouts/workspaces/selections; IndexedDB/localStorage hold session/attachment ownership identifiers and release proofs—not transcripts, stored prompts or credentials.
 
 The [catalog distribution and complete disclosures](catalog/README.md) omit the standalone installer and development tooling. It has no self-updater or agent capabilities; future catalog updates require a reviewed SHA-bump PR. Catalog packaging is not catalog approval. [Maintainer review](https://github.com/NousResearch/hermes-agent/pull/149251) requires a public PTY-status seam and feature-based compatibility before listing; this release does not resolve those requests. See the [review procedure](docs/catalog.md).
 

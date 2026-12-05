@@ -27,7 +27,7 @@ for (const interrupted of [false, true]) {
       const gate = new Promise<void>((resolve) => {
         release = resolve;
       });
-      await page.route("**/api/plugins/multi-chat/pane?**", async (route) => {
+      await page.route("**/api/pty/status?**", async (route) => {
         const response = await route.fetch();
         if (hold) {
           held++;

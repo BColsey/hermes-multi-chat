@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { PtyConnection, parseSessionInfo } from "../src/transport";
-import { newTarget } from "../src/state";
+import { connectionParams, newTarget } from "../src/state";
 class Socket {
   readyState = 0;
   binaryType = "";
@@ -34,7 +34,10 @@ function setup() {
     params: object[] = [],
     states: string[] = [],
     out: unknown[] = [];
-  const conn = new PtyConnection(newTarget("/tmp/a"), {
+  const target = newTarget("/tmp/a");
+  const conn = new PtyConnection(target, {
+    // The transport never dials /api/pty without admitted parameters.
+    ptyParams: async () => connectionParams(target),
     buildWsUrl: async (path, p) => {
       params.push({ ...p });
       return path;
@@ -52,6 +55,35 @@ function setup() {
   return { conn, sockets, params, states, out };
 }
 describe("authenticated terminal lifecycle", () => {
+  it("a refused retention lookup blocks with the policy's own words and never opens /api/pty", async () => {
+    const seen: [string, string | undefined][] = [],
+      sockets: string[] = [];
+    const refusal =
+      "This Hermes build has no read-only GET /api/pty/status route.";
+    const conn = new PtyConnection(newTarget("/tmp/a"), {
+      ptyParams: async () => {
+        throw new Error(refusal);
+      },
+      buildWsUrl: async (path) => path,
+      socket: (path) => {
+        sockets.push(path);
+        return new Socket();
+      },
+      output: () => {},
+      state: (state, detail) => seen.push([state, detail]),
+      info: async () => {},
+      size: () => ({ cols: 80, rows: 24 }),
+    });
+    conn.start();
+    await tick();
+    expect(sockets).toEqual(["/api/events"]);
+    sockets.length = 0;
+    conn["feed"]!.onopen!(); // the feed opening is what starts the PTY attach
+    await tick();
+    expect(sockets).not.toContain("/api/pty");
+    expect(seen.at(-1)).toEqual(["conflict", refusal]);
+    expect(conn.isStopped).toBe(true);
+  });
   it("subscribes before spawning, uses the SDK for both sockets, and forwards raw input only while open", async () => {
     const x = setup();
     x.conn.start();
@@ -103,6 +135,7 @@ describe("authenticated terminal lifecycle", () => {
     let finish!: (s: string) => void;
     const socket = vi.fn();
     const conn = new PtyConnection(newTarget("/tmp/a"), {
+      ptyParams: async () => connectionParams(newTarget("/tmp/a")),
       buildWsUrl: () =>
         new Promise((r) => {
           finish = r;

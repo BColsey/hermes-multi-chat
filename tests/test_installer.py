@@ -26,11 +26,9 @@ def archive(path, extras=None):
         "tab": {"path": "/multi-chat"},
         "entry": "dist/index.js",
         "css": "dist/style.css",
-        "api": "plugin_api.py",
     }
     files = {
         "multi-chat/dashboard/manifest.json": json.dumps(manifest).encode(),
-        "multi-chat/dashboard/plugin_api.py": b"# read only",
         "multi-chat/dashboard/dist/index.js": b"(function(){})();",
         "multi-chat/dashboard/dist/style.css": b".mc-root{}",
     }
@@ -61,10 +59,8 @@ class FakeRuntime:
 
     def inspect(self):
         return {
-            "version": installer.HERMES_VERSION,
-            "commit": installer.HERMES_COMMIT,
+            "pty_status": True,
             "default_profile": True,
-            "isolation": "in_process",
             "enabled": "multi-chat" in self.config["plugins"]["enabled"],
             "disabled": "multi-chat" in self.config["plugins"]["disabled"],
         }
@@ -241,21 +237,18 @@ class InstallerTests(unittest.TestCase):
             finally:
                 installer.MAX_BYTES = limit
 
-    def test_unknown_build_or_non_default_scope_is_refused(self):
-        info = {
-            "version": installer.HERMES_VERSION,
-            "commit": installer.HERMES_COMMIT,
-            "default_profile": True,
-            "isolation": "in_process",
-        }
+    def test_hermes_without_the_status_route_or_a_non_default_scope_is_refused(self):
+        info = {"pty_status": True, "default_profile": True}
         installer.require_compatible(info)
         for key, value in [
-            ("commit", "unknown"),
+            ("pty_status", False),
             ("default_profile", False),
-            ("isolation", "host"),
         ]:
             with self.assertRaises(installer.InstallError):
                 installer.require_compatible({**info, key: value})
+        # A probe that never ran is not a pass.
+        with self.assertRaises(installer.InstallError):
+            installer.require_compatible({"default_profile": True})
 
 
 if __name__ == "__main__":

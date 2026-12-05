@@ -117,9 +117,9 @@ test("password gate, PTY ticket requirement and single-use SDK tickets remain en
   expect(
     (
       await anonymous.get(
-        "/api/plugins/multi-chat/pane?profile=default&channel=mc-" +
+        "/api/pty/status?channel=mc-" +
           "a".repeat(32) +
-          "&attachment=" +
+          "&attach=" +
           "a".repeat(32),
       )
     ).status(),
@@ -196,16 +196,16 @@ test("disabling and removing the plugin restore navigation; Normal Chat and hist
     await expect(
       page.getByRole("link", { name: "Multi Chat", exact: true }),
     ).toHaveCount(0);
-    expect(
-      (
-        await page.request.get(
-          "/api/plugins/multi-chat/pane?profile=default&channel=mc-" +
-            "a".repeat(32) +
-            "&attachment=" +
-            "a".repeat(32),
-        )
-      ).status(),
-    ).toBe(404);
+    // Disabling a plugin never touches core: Hermes's own read-only PTY
+    // status route keeps answering (nothing is retained for this channel).
+    const status = await page.request.get(
+      "/api/pty/status?channel=mc-" +
+        "a".repeat(32) +
+        "&attach=" +
+        "a".repeat(32),
+    );
+    expect(status.status()).toBe(200);
+    expect(await status.json()).toEqual({ retained: false });
     expect(
       (
         await page.request.get(

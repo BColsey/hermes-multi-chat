@@ -2,6 +2,11 @@
 
 [Docs](index.md) / Changelog
 
+## 0.2.3 — feature detection and Hermes's own PTY status
+
+- Drop the exact `0.22.6`/commit gate and the `<0.22.7` ceiling: `requires_hermes` is now `>=0.22.6`, and the bundle checks only the default-profile launch scope. Compatibility is detected per pane through Hermes's read-only `GET /api/pty/status`; a build without it fails closed with an explicit message and never respawns a terminal.
+- Remove the in-process Python adapter. The package is frontend-only: no private core reads, no plugin route, no `plugins.isolation` requirement. The standalone installer probes for the status route instead of a version/commit and no longer requires `in_process`.
+
 ## 0.2.2 — projects-directory browser
 
 - Add a shared **Projects directory** browser that populates all panes from a selected parent folder's immediate subdirectories, using Hermes's authenticated read-only filesystem API.

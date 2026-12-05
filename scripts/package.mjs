@@ -22,7 +22,6 @@ execFileSync("tar", [
   "-czf",
   name,
   "dashboard/manifest.json",
-  "dashboard/plugin_api.py",
   "dashboard/dist",
 ]);
 await writeFile(
