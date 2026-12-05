@@ -23,7 +23,7 @@ Catalog listing is waiting on [maintainer-requested changes](https://github.com/
 
 ## What was verified
 
-The [v0.2.3 verification summary](../verification/0.2.3.json) records checks without private credentials, machine paths or transcripts. The 27-test real-dashboard suite, covering retained-terminal loss, authentication/error cases, directory browsing and prior pane behavior, passed on a working tree shortly before the release commit. It was not re-run on the tagged commit, and the summary records what that earlier run does not establish.
+The [v0.2.3 verification summary](../verification/0.2.3.json) records checks without private credentials, machine paths or transcripts. The 27-test real-dashboard suite, covering retained-terminal loss, authentication/error cases, directory browsing and prior pane behavior, was run on an exact export of the tagged commit against a disposable dashboard built from the proposed status route: 27 of 27 on a warmed home; on a fresh home 25 passed and two failed, then passed when re-run individually. The summary records both runs, the tested asset digests and a saved fail-closed probe against a Hermes build without the route.
 
 All 1–16 empty layout counts and five simultaneous real TUI conversations were tested. Sixteen active model/tool sessions were not load-tested; the existing 16-PTY capacity remains shared with other views.
 

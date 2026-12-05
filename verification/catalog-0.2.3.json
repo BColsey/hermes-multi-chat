@@ -53,8 +53,11 @@
     "ruff": "passed",
     "runtime_dependency_audit": "zero findings",
     "native_admission_cli": {
-      "run_for_this_record": false,
-      "reason": "A release-session run was reported without saved output; not repeated here."
+      "run_for_this_record": true,
+      "run_on": "2026-12-05",
+      "command": "hermes plugins validate --install-deps --catalog-entry plugin-catalog/multi-chat.yaml <clone of the pinned commit>/catalog",
+      "how": "the upstream catalog CI's own pinned-entry script, rehearsed locally: it clones this repository, checks out 3696cac3 and validates it with a Hermes installed from a local merge of the catalog entry's PR into hermes-agent main 5578674c95 (not a release)",
+      "result": "15 checks passed; capability probe ran; security scan safe; no core override; no warnings; self-updater, attestation and payload gates passed"
     },
     "native_install": {
       "run_for_this_record": false
@@ -62,14 +65,25 @@
   },
   "browser_evidence": {
     "record": "0.2.3.json",
-    "passed": 27,
-    "rerun_at_tag": false,
-    "reused_from_pre_commit_working_tree": true,
-    "reason": "Recorded once shortly before the release commit without asset digests or Hermes build; see 0.2.3.json."
+    "rerun_at_tag": true,
+    "run_on": "2026-12-05",
+    "runs": [
+      {
+        "home": "fresh, not warmed",
+        "passed": 25,
+        "failed_then_passed_on_single_rerun": 2
+      },
+      {
+        "home": "warmed",
+        "passed": 27,
+        "failed": 0
+      }
+    ],
+    "fail_closed_probe_without_route": "404 on the route to a logged-in caller, pane blocked with the missing-route notice, zero /api/pty WebSockets"
   },
   "review_scope": "Prior packaging-tool review is recorded in catalog-0.2.0.json; no new independent/human certification is claimed for this release.",
   "not_verified": [
-    "Native catalog admission or Git/subdirectory installation for this package",
+    "Installation through the catalog loader from a Hermes release (the admission CLI itself passed; see checks.native_admission_cli)",
     "Any Hermes release serving GET /api/pty/status; none exists yet",
     "Model inference/streaming, model-driven tools/approvals/clarifications end to end",
     "Sixteen active model sessions, sustained load or a 30-minute soak",

@@ -96,7 +96,7 @@ From another terminal in the same checkout, with the same `MULTI_CHAT_TEST_URL`:
 npm run test:browser
 ```
 
-The fixture requires a gated dashboard, logs in once per worker, and verifies the exact disposable profile path before tests change settings. Tests run serially. The suite refuses common production ports; that is a guardrail, not permission to use an arbitrary live profile on another port.
+The fixture requires a gated dashboard, logs in once per worker, and verifies the exact disposable profile path before tests change settings. Tests run serially. On a fresh throwaway home, the first terminal spawn installs that home's isolated runtime (about 0.5 GB), so the first test that opens a terminal can hit its timeout. Before a measured full run, warm the home: run `tests/browser/dynamic-layout.spec.ts` once and wait for its panes to connect. The suite refuses common production ports; that is a guardrail, not permission to use an arbitrary live profile on another port.
 
 Coverage includes independent sessions/workspaces and input, layout persistence without remounts, delayed workspace responses, native `/new`/`/resume`, session-only models, refresh/reconnect, detected PTY loss, cloned-tab collisions without Web Locks, anonymous/ticket gates, normal Chat, and disable/removal retaining history. The cloned-tab test records secure versus insecure browser context; loopback HTTP does **not** demonstrate a real insecure LAN origin.
 

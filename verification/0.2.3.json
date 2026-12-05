@@ -124,22 +124,44 @@
     "upstream_ci_controlled_by_maintainers": true
   },
   "real_hermes_browser": {
-    "rerun_at_tag": false,
-    "reused_from_pre_commit_working_tree": true,
-    "passed": 27,
-    "failed": 0,
-    "flaky": 0,
-    "skipped": 0,
-    "playwright": "1.58.2",
-    "run_started": "2026-12-05T06:33:18Z",
-    "tag_committed": "2026-12-05T06:36:20Z",
-    "establishes": "The 27-test suite in this repository's tests/browser passed once, serially, about three minutes before the release commit was made.",
-    "does_not_establish": [
-      "That the tested working tree's JavaScript/CSS bytes equal the tagged build; no asset digests were recorded",
-      "Which Hermes build served the dashboard; the result file does not record it",
-      "Any result for the tagged commit or this record's commit"
+    "rerun_at_tag": true,
+    "run_on": "2026-12-05",
+    "tested_build": "exact git archive export of tag v0.2.3 (3696cac3), built with Node 22.19.0 and npm 10.9.3; dashboard/dist/index.js and style.css byte-identical to the released multi-chat-0.2.3.tar.gz",
+    "tested_sha256": {
+      "dashboard/dist/index.js": "fb15f53a5ed1f80091d581015dd3477afc12f4c570f917cee9aa01212060dc6b",
+      "dashboard/dist/style.css": "7660e294ba657b71aa5aba1cc5e18ebdc4619f022caba7ab1448eb2a7db8dcf2"
+    },
+    "hermes_build": "head of https://github.com/NousResearch/hermes-agent/pull/164561 at the time (commit 2d33bf6243, four commits over main 93c4506e09); /api/health reported 0.23.6+2060",
+    "settings": "1 worker, 0 retries, no filtering, 27 tests in 9 files; Playwright 1.58.2; Chromium build 1208; disposable dashboard bound to an explicit non-loopback IPv4 interface as the suite requires",
+    "runs": [
+      {
+        "home": "fresh, not warmed",
+        "started": "2026-12-05T15:55:45Z",
+        "ended": "2026-12-05T15:58:11Z",
+        "passed": 25,
+        "failed": 2,
+        "exit_status": 1,
+        "single_test_reruns": "each failed test was re-run once and passed; Playwright classifies both as flaky",
+        "diagnosis": "dynamic-layout.spec.ts:79: the first terminal spawn installs the home's isolated runtime (about 518 MB), and the test's 30 s connected-check expired; project-directory.spec.ts:125: a 3 s control-visibility wait expired, cause not established"
+      },
+      {
+        "home": "warmed first by running dynamic-layout.spec.ts until a pane connected (129 s)",
+        "started": "2026-12-05T16:09:35Z",
+        "ended": "2026-12-05T16:12:36Z",
+        "passed": 27,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "exit_status": 0
+      }
     ],
-    "model_inference": false
+    "model_inference": false,
+    "earlier_pre_commit_run": {
+      "run_started": "2026-12-05T06:33:18Z",
+      "tag_committed": "2026-12-05T06:36:20Z",
+      "passed": 27,
+      "note": "superseded by the two runs above; it recorded no asset digests or Hermes build"
+    }
   },
   "fail_closed_without_route": {
     "unit_tests": [
@@ -147,12 +169,18 @@
       "a refused retention lookup never opens /api/pty",
       "installer refuses a Hermes without the route"
     ],
-    "live_probe_against_unmodified_hermes_main": "run in an earlier session against 93c4506e09; no saved output, not repeated"
+    "live_probe_against_unmodified_hermes_main": {
+      "run_on": "2026-12-05",
+      "hermes_build": "unmodified main at 93c4506e09, without the route; /api/health reported 0.21.5+39823",
+      "plugin_build": "the same tagged build as the browser runs, in its own disposable home",
+      "authenticated_get_pty_status": 404,
+      "pane_state": "conflict, with a notice naming the missing GET /api/pty/status route",
+      "api_pty_websockets_opened": 0
+    }
   },
   "known_race": "Retention inspection and WebSocket upgrade are not atomic; a child exit can create an idle replacement without replaying prompts.",
   "not_verified": [
-    "Real-dashboard browser suite on the tagged commit",
-    "Native catalog admission (hermes plugins validate) for this record",
+    "Native catalog admission from a Hermes release that serves GET /api/pty/status; the admission CLI passed on a local build of hermes-agent main with this entry (catalog-0.2.3.json)",
     "Any Hermes release serving GET /api/pty/status; none exists yet",
     "Model inference/streaming, model-driven tools/approvals/clarifications end to end",
     "Sixteen active model sessions, sustained load or a 30-minute soak",
