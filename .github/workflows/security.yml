@@ -60,7 +60,8 @@ jobs:
         run: npm audit --audit-level=high --json > npm-audit.json
       - name: Audit Python test and security-tool requirements
         if: ${{ !cancelled() }}
-        run: pip-audit --strict -r requirements-dev.txt -r requirements-security.txt --format json --output python-audit.json
+        # An explicit cache dir skips platformdirs' user cache, which rejects the runner's world-writable HOME.
+        run: pip-audit --strict -r requirements-dev.txt -r requirements-security.txt --cache-dir "$RUNNER_TEMP/pip-audit-cache" --format json --output python-audit.json
       - name: Preserve reports, including lower-severity findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
