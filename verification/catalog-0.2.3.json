@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "plugin": {
+    "name": "multi-chat",
+    "version": "0.2.3",
+    "license": "MIT",
+    "status": "experimental distribution; official listing waits on the Hermes status route and maintainer review"
+  },
+  "hermes": {
+    "requirement": "read-only GET /api/pty/status route",
+    "requires_hermes": ">=0.22.6",
+    "route_in_a_hermes_release": false,
+    "profile": "default",
+    "sdk": "1.1.0",
+    "plugin_execution": "frontend-only; no Python route or core imports"
+  },
+  "package": {
+    "subdir": "catalog",
+    "source_commit": "3696cac31a7ac38b49ec292bb96b2e0386c76401",
+    "file_sha256": {
+      "LICENSE": "7fd00bd8aada21a3008520ad06826030834a18426a0dbfd92148164694ac941c",
+      "README.md": "82e38c21e54f0f0086f9a6cbdef94ba09e1c7666dace7962fd08abfcf9f6bf4c",
+      "__init__.py": "5ed07b6bf63e1d6e9105b4c16342725f1401cce72ef75dcd44d4c2090a87e1e3",
+      "dashboard/dist/index.js": "fb15f53a5ed1f80091d581015dd3477afc12f4c570f917cee9aa01212060dc6b",
+      "dashboard/dist/licenses/addon-fit.txt": "e256f01188af527e4d06d21d06fbf785ae9c50d4b328bf03cbe0ba7f0aa4228f",
+      "dashboard/dist/licenses/addon-unicode11.txt": "e256f01188af527e4d06d21d06fbf785ae9c50d4b328bf03cbe0ba7f0aa4228f",
+      "dashboard/dist/licenses/multi-chat.txt": "7fd00bd8aada21a3008520ad06826030834a18426a0dbfd92148164694ac941c",
+      "dashboard/dist/licenses/xterm.txt": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd",
+      "dashboard/dist/style.css": "7660e294ba657b71aa5aba1cc5e18ebdc4619f022caba7ab1448eb2a7db8dcf2",
+      "dashboard/manifest.json": "623a457731d70eb4864ac8bf18d51f84f1b1d1d201785d9461c4ce30a315242a",
+      "plugin.yaml": "2e6edb00f9e51b6372d13ea13d8a827c94cbfbadc5292ae37f3d8452227dce62"
+    },
+    "unchanged_since_source_commit": true,
+    "runtime_matches_standalone_archive": "3cb21777f983fa3529cb6e6132d47711a6b1df955a8d1fec7361eab5626eaaa6",
+    "standalone_installer_sha256": "cd47d639c2833e7fd5618328f3fdc40bf0f47aea737dcd4f09df17eed363d202",
+    "excluded": [
+      "standalone installer",
+      "development tooling",
+      "build metadata",
+      "credentials/state",
+      "self-updater",
+      "Python dashboard API"
+    ]
+  },
+  "checks": {
+    "record": "0.2.3.json",
+    "catalog_check": "passed; 11 files, runtime bytes identical to the normal build",
+    "typescript_unit": 50,
+    "python_unit_passed": 10,
+    "python_real_hermes_config_writer_integration": "skipped in this run; 2 passed at the tag per the release notes",
+    "typecheck": "passed",
+    "lint_format": "passed",
+    "ruff": "passed",
+    "runtime_dependency_audit": "zero findings",
+    "native_admission_cli": {
+      "run_for_this_record": false,
+      "reason": "A release-session run was reported without saved output; not repeated here."
+    },
+    "native_install": {
+      "run_for_this_record": false
+    }
+  },
+  "browser_evidence": {
+    "record": "0.2.3.json",
+    "passed": 27,
+    "rerun_at_tag": false,
+    "reused_from_pre_commit_working_tree": true,
+    "reason": "Recorded once shortly before the release commit without asset digests or Hermes build; see 0.2.3.json."
+  },
+  "review_scope": "Prior packaging-tool review is recorded in catalog-0.2.0.json; no new independent/human certification is claimed for this release.",
+  "not_verified": [
+    "Native catalog admission or Git/subdirectory installation for this package",
+    "Any Hermes release serving GET /api/pty/status; none exists yet",
+    "Model inference/streaming, model-driven tools/approvals/clarifications end to end",
+    "Sixteen active model sessions, sustained load or a 30-minute soak",
+    "Firefox/Safari or real mobile IME/clipboard",
+    "Named profiles/plugin-host runtime",
+    "Official catalog acceptance"
+  ],
+  "catalog_review": {
+    "state": "CHANGES_REQUESTED",
+    "url": "https://github.com/NousResearch/hermes-agent/pull/149251",
+    "candidate_version": "0.2.3",
+    "candidate_sha": "3696cac31a7ac38b49ec292bb96b2e0386c76401",
+    "requested": [
+      "Public read-only dashboard PTY-status seam; listing waits on it",
+      "Feature-based compatibility instead of exact version/commit and upper ceiling"
+    ],
+    "plugin_side_addressed_by_this_release": true,
+    "core_route_merged": false,
+    "route_proposal": "https://github.com/NousResearch/hermes-agent/pull/164561"
+  }
+}

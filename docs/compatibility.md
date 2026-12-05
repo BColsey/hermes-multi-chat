@@ -23,7 +23,7 @@ Catalog listing is waiting on [maintainer-requested changes](https://github.com/
 
 ## What was verified
 
-The [v0.2.2 verification summary](../verification/0.2.2.json) records checks without private credentials, machine paths or transcripts. The 27-test real-dashboard suite includes parent-directory browsing, saved choices, authentication/error cases, stale-response protection, unchanged live terminals and prior pane behavior. It was reused after version-only stamping because JavaScript/CSS/Python API bytes were unchanged.
+The [v0.2.3 verification summary](../verification/0.2.3.json) records checks without private credentials, machine paths or transcripts. The 27-test real-dashboard suite, covering retained-terminal loss, authentication/error cases, directory browsing and prior pane behavior, passed on a working tree shortly before the release commit. It was not re-run on the tagged commit, and the summary records what that earlier run does not establish.
 
 All 1–16 empty layout counts and five simultaneous real TUI conversations were tested. Sixteen active model/tool sessions were not load-tested; the existing 16-PTY capacity remains shared with other views.
 

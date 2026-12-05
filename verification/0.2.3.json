@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "plugin": {
+    "name": "multi-chat",
+    "version": "0.2.3",
+    "license": "MIT",
+    "status": "experimental preview; works only on a Hermes build serving GET /api/pty/status"
+  },
+  "hermes": {
+    "requirement": "read-only GET /api/pty/status route",
+    "requires_hermes": ">=0.22.6",
+    "route_in_a_hermes_release": false,
+    "route_proposal": "https://github.com/NousResearch/hermes-agent/pull/164561",
+    "profile": "default",
+    "sdk": "1.1.0",
+    "plugin_execution": "frontend-only; no Python route or core imports"
+  },
+  "changes": [
+    "Exact 0.22.6/commit gate and <0.22.7 ceiling removed; requires_hermes is >=0.22.6",
+    "Retention read through Hermes's own GET /api/pty/status; a build without it fails closed and never respawns",
+    "In-process Python adapter removed; no plugins.isolation requirement",
+    "Installer probes for the status route instead of a version/commit"
+  ],
+  "release": {
+    "tag": "v0.2.3",
+    "commit": "3696cac31a7ac38b49ec292bb96b2e0386c76401",
+    "url": "https://github.com/BColsey/hermes-multi-chat/releases/tag/v0.2.3",
+    "prerelease": true,
+    "published_assets_checksums_verified": true,
+    "sbom": {
+      "format": "CycloneDX 1.5",
+      "component": "hermes-dashboard-multi-chat 0.2.3",
+      "components": 3,
+      "sha256": "1e0630798137e92eac49ce35101ba798eacd351c9335752373eb5c0a9eb63254",
+      "workflow_run": "https://github.com/BColsey/hermes-multi-chat/actions/runs/47527433835"
+    }
+  },
+  "artifact": {
+    "filename": "multi-chat-0.2.3.tar.gz",
+    "sha256": "3cb21777f983fa3529cb6e6132d47711a6b1df955a8d1fec7361eab5626eaaa6",
+    "installer_sha256": "cd47d639c2833e7fd5618328f3fdc40bf0f47aea737dcd4f09df17eed363d202",
+    "sha256sums_sha256": "0ec2fa741e4dcfbc55ea5f145220a0ad5d125ae17714e5f6b81ad84fc2737c9d"
+  },
+  "checks": {
+    "scope": "Re-run at a later main commit whose runtime, catalog, installer, scripts and tests are identical to the tag; only package-lock.json (development-only cross-spawn) and the Security workflow differ.",
+    "toolchain": "Node 22.19.0, npm 10.9.3, Python 3.11",
+    "typecheck": "passed",
+    "frontend_lint_format": "passed",
+    "python_lint_format": "passed",
+    "typescript_unit": {
+      "passed": 50
+    },
+    "python_unit": {
+      "passed": 10,
+      "skipped": 2,
+      "skipped_reason": "real Hermes config-writer cases need HERMES_SOURCE/HERMES_PYTHON; not set in this run"
+    },
+    "public_tree_privacy_and_local_links": "passed",
+    "catalog_payload_consistency": "passed; 11 files",
+    "archive_and_installer_digests": "passed",
+    "rebuilt_archive_matches_published_sha256": true,
+    "two_build_archive_reproducibility": "passed",
+    "archive_members": "multi-chat/dashboard manifest, dist IIFE/CSS, build metadata and four license notices only",
+    "runtime_npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "full_npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 7,
+      "high": 0,
+      "critical": 0,
+      "total": 7
+    }
+  },
+  "release_checks_at_tag": {
+    "source": "published v0.2.3 release notes",
+    "real_hermes_config_writer_integration": {
+      "passed": 2,
+      "scope": "temporary synthetic profiles; Hermes source carrying the proposed status route"
+    },
+    "installer_on_disposable_profile": "previewed without changes, installed and enabled only multi-chat; refused with nothing changed against a Hermes source without the route",
+    "two_build_archive_reproducibility": "passed"
+  },
+  "ci": {
+    "tag_checks": {
+      "conclusion": "success",
+      "url": "https://github.com/BColsey/hermes-multi-chat/actions/runs/47518148932"
+    },
+    "tag_security": {
+      "conclusion": "failure",
+      "url": "https://github.com/BColsey/hermes-multi-chat/actions/runs/47518148954",
+      "failed_step": "all-dependencies npm audit: development-only cross-spawn critical advisory",
+      "passed": [
+        "Python test/security-tool audit",
+        "CodeQL javascript-typescript, python, actions"
+      ],
+      "shipped_files_affected": false
+    },
+    "fixed_on_main": {
+      "commit": "602b28e (cross-spawn fix in c324901)",
+      "security_conclusion": "success",
+      "url": "https://github.com/BColsey/hermes-multi-chat/actions/runs/47521612647"
+    }
+  },
+  "ci_scope": {
+    "runner_selector": [
+      "self-hosted",
+      "linux",
+      "x64",
+      "r720-multi-chat"
+    ],
+    "workflows": [
+      "Checks",
+      "Security",
+      "Release SBOM"
+    ],
+    "does_not_run_real_hermes_browser_or_config_writer_integration": true,
+    "upstream_ci_controlled_by_maintainers": true
+  },
+  "real_hermes_browser": {
+    "rerun_at_tag": false,
+    "reused_from_pre_commit_working_tree": true,
+    "passed": 27,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "playwright": "1.58.2",
+    "run_started": "2026-12-05T06:33:18Z",
+    "tag_committed": "2026-12-05T06:36:20Z",
+    "establishes": "The 27-test suite in this repository's tests/browser passed once, serially, about three minutes before the release commit was made.",
+    "does_not_establish": [
+      "That the tested working tree's JavaScript/CSS bytes equal the tagged build; no asset digests were recorded",
+      "Which Hermes build served the dashboard; the result file does not record it",
+      "Any result for the tagged commit or this record's commit"
+    ],
+    "model_inference": false
+  },
+  "fail_closed_without_route": {
+    "unit_tests": [
+      "missing status route is named, not reported as a generic failure",
+      "a refused retention lookup never opens /api/pty",
+      "installer refuses a Hermes without the route"
+    ],
+    "live_probe_against_unmodified_hermes_main": "run in an earlier session against 93c4506e09; no saved output, not repeated"
+  },
+  "known_race": "Retention inspection and WebSocket upgrade are not atomic; a child exit can create an idle replacement without replaying prompts.",
+  "not_verified": [
+    "Real-dashboard browser suite on the tagged commit",
+    "Native catalog admission (hermes plugins validate) for this record",
+    "Any Hermes release serving GET /api/pty/status; none exists yet",
+    "Model inference/streaming, model-driven tools/approvals/clarifications end to end",
+    "Sixteen active model sessions, sustained load or a 30-minute soak",
+    "Firefox/Safari or real mobile IME/clipboard",
+    "Named profiles/plugin-host runtime",
+    "Official catalog acceptance"
+  ],
+  "catalog_review": {
+    "state": "CHANGES_REQUESTED",
+    "url": "https://github.com/NousResearch/hermes-agent/pull/149251",
+    "candidate_version": "0.2.3",
+    "candidate_sha": "3696cac31a7ac38b49ec292bb96b2e0386c76401",
+    "requested": [
+      "Public read-only dashboard PTY-status seam; listing waits on it",
+      "Feature-based compatibility instead of exact version/commit and upper ceiling"
+    ],
+    "plugin_side_addressed_by_this_release": true,
+    "core_route_merged": false
+  }
+}
